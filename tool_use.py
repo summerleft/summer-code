@@ -1,6 +1,8 @@
 import subprocess
 from pathlib import Path
 
+from todo_manager import run_todo, TODO_TOOL
+
 WORKDIR = Path.cwd().resolve()
 
 
@@ -136,11 +138,12 @@ TOOLS = [{
         },
         "required": ["file_path", "old_string", "new_string"],
     },
-}]
+}, TODO_TOOL]
 
 DISPATCH = {
     "bash": run_bash,
     "read_file": lambda **kwargs: run_read_file(**kwargs),
     "write_file": lambda **kwargs: run_write_file(**kwargs),
     "edit_file": lambda **kwargs: run_edit_file(**kwargs),
+    "todo": lambda **kwargs: run_todo(**kwargs),
 }

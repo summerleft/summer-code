@@ -1,5 +1,38 @@
 # 迭代记录
 
+## 2026-03-30: 新增 Todo 管理工具和 bug 修复
+
+### 需求
+1. 在多步任务中，Agent 可能会丢失进度：重复任务、跳过步骤或执行错误。随着对话长度增加，严重性也会增加：工具结果会填充上下文，导致 system prompt 的影响被稀释。
+2. 创建一个新文件，包含名为 TodoManager 的新类。
+3. 只允许一个 todo 处于 "in_progress" 状态。
+4. "todo" 也被视为 dispatch map 中的一个工具。
+5. 如果 Agent 在最近 3 次对话中没有使用 todo 工具，插入提醒 "Update your todos"。
+6. 当调用 todo 相关的工具时，打印详细信息，包括已完成、未完成和将来要执行的 todo。
+7. 实现：启动时显示 todo 列表、用户可以输入 `/todo` 查看 todo 列表。
+8. 在 CLAUDE.md 新增规则：每次新增功能/特性都在 README.md 文档中更新，介绍这个项目。
+9. 初始化 README.md 文档。
+10. 修复bug：只在 todo 有变更的时候才打印，而不是每次都打印。
+11. 修复bug：会话编号递增（s01, s02, s03...）。
+12. 更新 .gitignore，添加 __pycache__ 和 *.pyc。
+
+### 变更
+- 新增 todo_manager.py，包含 TodoManager 类
+- 新增 todo 工具到 TOOLS 和 DISPATCH
+- 修改 main.py 跟踪 todo 使用次数，在需要时插入提醒
+- 增强 todo_manager.py，提供详细的 todo 列表格式化输出（按状态分组显示）
+- 修改 main.py：
+  - 启动时显示 todo 列表
+  - 支持 `/todo` 命令查看 todo 列表
+  - 调用 todo 工具时打印完整的 todo 状态
+  - 只在 todo 被使用时才打印 todo 列表
+  - 会话编号从 s01 开始，每次用户输入后递增
+- 更新 CLAUDE.md，新增 README 管理规则
+- 初始化 README.md，包含项目介绍和功能特性文档
+- 更新 .gitignore，添加 __pycache__/ 和 *.pyc
+
+---
+
 ## 2026-03-30: 新增文件操作工具集
 
 ### 需求
