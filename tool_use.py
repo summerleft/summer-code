@@ -5,6 +5,15 @@ from todo_manager import run_todo, TODO_TOOL
 
 WORKDIR = Path.cwd().resolve()
 
+# Global handler for task tool, set by main.py to avoid circular import
+_task_handler = None
+
+
+def register_task_handler(handler):
+    """Register the task handler function from main.py."""
+    global _task_handler
+    _task_handler = handler
+
 
 def _resolve_safe_path(file_path: str) -> Path:
     """Resolve path and ensure it's within the working directory sandbox."""
@@ -95,6 +104,29 @@ def run_edit_file(file_path: str, old_string: str, new_string: str) -> str:
         return f"Error editing file: {e}"
 
 
+def run_task(description: str) -> str:
+    """Run a subagent task using the registered handler."""
+    if _task_handler is None:
+        return "Error: Subagent not initialized"
+    return _task_handler(description)
+
+
+TASK_TOOL = {
+    "name": "task",
+    "description": "Spawn a subagent with fresh context. It shares the filesystem but not conversation history.",
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "description": {
+                "type": "string",
+                "description": "Complete task description for the subagent"
+            }
+        },
+        "required": ["description"],
+    },
+}
+
+
 TOOLS = [{
     "name": "bash",
     "description": "Run a shell command.",
@@ -138,7 +170,8 @@ TOOLS = [{
         },
         "required": ["file_path", "old_string", "new_string"],
     },
-}, TODO_TOOL]
+}, TODO_TOOL, TASK_TOOL]
+
 
 DISPATCH = {
     "bash": run_bash,
@@ -146,4 +179,10 @@ DISPATCH = {
     "write_file": lambda **kwargs: run_write_file(**kwargs),
     "edit_file": lambda **kwargs: run_edit_file(**kwargs),
     "todo": lambda **kwargs: run_todo(**kwargs),
+    "task": lambda **kwargs: run_task(**kwargs),
 }
+
+
+# Tools without task (for subagents to prevent recursion)
+TOOLS_WITHOUT_TASK = [tool for tool in TOOLS if tool["name"] != "task"]
+DISPATCH_WITHOUT_TASK = {k: v for k, v in DISPATCH.items() if k != "task"}

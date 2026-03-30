@@ -1,5 +1,23 @@
 # 迭代记录
 
+## 2026-03-30: 新增 Subagents 功能
+
+### 需求
+1. 新增 Subagents 功能：Agent 工作时间越长，messages 数组变得越长，导致巨大的上下文。
+2. 添加一个名为 "task" 的工具，描述为 "Spawn a subagent with fresh context. It shares the filesystem but not conversation history."。
+3. 子代理从空的 messages 数组开始，自己循环执行，返回文本给父代理。
+4. 子代理拥有所有工具，除了 "task" 工具，以避免递归调用。
+
+### 变更
+- 修改 main.py，重构 agent_loop 为可接受自定义 tools 和 messages 的 `run_agent_loop()`
+- 新增 `run_subagent()` 函数，带边框输出显示子代理执行
+- 在 tool_use.py 中添加 task 工具
+- 使用注册模式避免循环导入（`register_task_handler()`）
+- 子代理使用 `TOOLS_WITHOUT_TASK` / `DISPATCH_WITHOUT_TASK`，不包含 task 工具，防止递归
+- 更新 README.md 添加 Subagents 功能说明
+
+---
+
 ## 2026-03-30: 新增 Todo 管理工具和 bug 修复
 
 ### 需求
