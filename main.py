@@ -1,8 +1,9 @@
 import os
-import subprocess
 
 from anthropic import Anthropic
 from dotenv import load_dotenv
+
+from tool_use import TOOLS, DISPATCH
 
 load_dotenv(override=True)
 
@@ -27,29 +28,8 @@ client = Anthropic(
 )
 MODEL = os.getenv("MODEL_ID")
 
-SYSTEM = f"You are a coding agent at {os.getcwd()}. Use bash to solve tasks. Act, don't explain."
+SYSTEM = f"You are a coding agent at {os.getcwd()}. Use the provided tools to solve tasks. Act, don't explain."
 
-TOOLS = [{
-    "name": "bash",
-    "description": "Run a shell command.",
-    "input_schema": {
-        "type": "object",
-        "properties": {"command": {"type": "string"}},
-        "required": ["command"],
-    },
-}]
-
-def run_bash(command: str) -> str:
-    dangerous = ["rm -rf /", "sudo", "shutdown", "reboot", "> /dev/"]
-    if any(d in command for d in dangerous):
-        return "Error: Dangerous command blocked"
-    try:
-        r = subprocess.run(command, shell=True, cwd=os.getcwd(),
-                           capture_output=True, text=True, timeout=120)
-        out = (r.stdout + r.stderr).strip()
-        return out[:50000] if out else "(no output)"
-    except subprocess.TimeoutExpired:
-        return "Error: Timeout (120s)"
 
 def agent_loop(messages: list):
     while True:
@@ -66,8 +46,23 @@ def agent_loop(messages: list):
         results = []
         for block in response.content:
             if block.type == "tool_use":
-                print(f"\033[33m$ {block.input['command']}\033[0m")
-                output = run_bash(block.input["command"])
+                tool_name = block.name
+                tool_input = block.input
+
+                # Print tool call info
+                if tool_name == "bash":
+                    print(f"\033[33m$ {tool_input['command']}\033[0m")
+                elif tool_name == "read_file":
+                    print(f"\033[33mread_file: {tool_input['file_path']}\033[0m")
+                elif tool_name == "write_file":
+                    print(f"\033[33mwrite_file: {tool_input['file_path']}\033[0m")
+                elif tool_name == "edit_file":
+                    print(f"\033[33medit_file: {tool_input['file_path']}\033[0m")
+
+                # Execute tool
+                func = DISPATCH[tool_name]
+                output = func(**tool_input)
+
                 print(output[:200])
                 results.append({"type": "tool_result", "tool_use_id": block.id,
                                 "content": output})
