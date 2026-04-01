@@ -1,0 +1,42 @@
+from tools.filesystem import (
+    READ_FILE_TOOL,
+    WRITE_FILE_TOOL,
+    EDIT_FILE_TOOL,
+    run_read_file,
+    run_write_file,
+    run_edit_file,
+)
+from tools.shell import BASH_TOOL, run_bash
+from tools.todo import TODO_TOOL, run_todo, get_todo_summary
+from tools.task import TASK_TOOL, run_task, register_task_handler
+
+TOOLS = [
+    BASH_TOOL,
+    READ_FILE_TOOL,
+    WRITE_FILE_TOOL,
+    EDIT_FILE_TOOL,
+    TODO_TOOL,
+    TASK_TOOL,
+]
+
+DISPATCH = {
+    "bash": run_bash,
+    "read_file": lambda **kwargs: run_read_file(**kwargs),
+    "write_file": lambda **kwargs: run_write_file(**kwargs),
+    "edit_file": lambda **kwargs: run_edit_file(**kwargs),
+    "todo": lambda **kwargs: run_todo(**kwargs),
+    "task": lambda **kwargs: run_task(**kwargs),
+}
+
+# Tools without task (for subagents to prevent recursion)
+TOOLS_WITHOUT_TASK = [tool for tool in TOOLS if tool["name"] != "task"]
+DISPATCH_WITHOUT_TASK = {k: v for k, v in DISPATCH.items() if k != "task"}
+
+__all__ = [
+    "TOOLS",
+    "DISPATCH",
+    "TOOLS_WITHOUT_TASK",
+    "DISPATCH_WITHOUT_TASK",
+    "register_task_handler",
+    "get_todo_summary",
+]

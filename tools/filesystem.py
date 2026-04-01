@@ -1,18 +1,6 @@
-import subprocess
 from pathlib import Path
 
-from todo_manager import run_todo, TODO_TOOL
-
-WORKDIR = Path.cwd().resolve()
-
-# Global handler for task tool, set by main.py to avoid circular import
-_task_handler = None
-
-
-def register_task_handler(handler):
-    """Register the task handler function from main.py."""
-    global _task_handler
-    _task_handler = handler
+from config import WORKDIR
 
 
 def _resolve_safe_path(file_path: str) -> Path:
@@ -24,28 +12,6 @@ def _resolve_safe_path(file_path: str) -> Path:
     if WORKDIR not in resolved.parents and resolved != WORKDIR:
         raise ValueError(f"Path '{file_path}' escapes working directory sandbox")
     return resolved
-
-
-def run_bash(command: str) -> str:
-    """Run a shell command in the working directory."""
-    dangerous = ["rm -rf /", "sudo", "shutdown", "reboot", "> /dev/"]
-    # Block file reading/writing commands that have dedicated tool alternatives
-    blocked_file_ops = [
-        "cat ", "head ", "tail ", "less ", "more ", "nano ", "vim ", "vi ",
-        "echo >", "echo >>", "printf >", "printf >>", "cat >", "cat >>",
-        "> ", ">> "
-    ]
-    if any(d in command for d in dangerous):
-        return "Error: Dangerous command blocked"
-    if any(op in command for op in blocked_file_ops):
-        return "Error: Use read_file/write_file/edit_file tools for file operations"
-    try:
-        r = subprocess.run(command, shell=True, cwd=WORKDIR,
-                           capture_output=True, text=True, timeout=120)
-        out = (r.stdout + r.stderr).strip()
-        return out[:50000] if out else "(no output)"
-    except subprocess.TimeoutExpired:
-        return "Error: Timeout (120s)"
 
 
 def run_read_file(file_path: str, offset: int = 0, limit: int | None = None) -> str:
@@ -104,38 +70,7 @@ def run_edit_file(file_path: str, old_string: str, new_string: str) -> str:
         return f"Error editing file: {e}"
 
 
-def run_task(description: str) -> str:
-    """Run a subagent task using the registered handler."""
-    if _task_handler is None:
-        return "Error: Subagent not initialized"
-    return _task_handler(description)
-
-
-TASK_TOOL = {
-    "name": "task",
-    "description": "Spawn a subagent with fresh context. It shares the filesystem but not conversation history.",
-    "input_schema": {
-        "type": "object",
-        "properties": {
-            "description": {
-                "type": "string",
-                "description": "Complete task description for the subagent"
-            }
-        },
-        "required": ["description"],
-    },
-}
-
-
-TOOLS = [{
-    "name": "bash",
-    "description": "Run a shell command.",
-    "input_schema": {
-        "type": "object",
-        "properties": {"command": {"type": "string"}},
-        "required": ["command"],
-    },
-}, {
+READ_FILE_TOOL = {
     "name": "read_file",
     "description": "Read a file. All paths are relative to the working directory.",
     "input_schema": {
@@ -147,7 +82,9 @@ TOOLS = [{
         },
         "required": ["file_path"],
     },
-}, {
+}
+
+WRITE_FILE_TOOL = {
     "name": "write_file",
     "description": "Write content to a file. Overwrites existing files. All paths are relative to the working directory.",
     "input_schema": {
@@ -158,7 +95,9 @@ TOOLS = [{
         },
         "required": ["file_path", "content"],
     },
-}, {
+}
+
+EDIT_FILE_TOOL = {
     "name": "edit_file",
     "description": "Edit a file by replacing an exact old_string with new_string. old_string must appear exactly once.",
     "input_schema": {
@@ -170,19 +109,4 @@ TOOLS = [{
         },
         "required": ["file_path", "old_string", "new_string"],
     },
-}, TODO_TOOL, TASK_TOOL]
-
-
-DISPATCH = {
-    "bash": run_bash,
-    "read_file": lambda **kwargs: run_read_file(**kwargs),
-    "write_file": lambda **kwargs: run_write_file(**kwargs),
-    "edit_file": lambda **kwargs: run_edit_file(**kwargs),
-    "todo": lambda **kwargs: run_todo(**kwargs),
-    "task": lambda **kwargs: run_task(**kwargs),
 }
-
-
-# Tools without task (for subagents to prevent recursion)
-TOOLS_WITHOUT_TASK = [tool for tool in TOOLS if tool["name"] != "task"]
-DISPATCH_WITHOUT_TASK = {k: v for k, v in DISPATCH.items() if k != "task"}

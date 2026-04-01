@@ -1,5 +1,32 @@
 # 迭代记录
 
+## 2026-04-01: 重构项目结构
+
+### 需求
+1. 重构项目结构，当前结构分散在 main.py、todo_manager.py、tool_use.py 三个文件中，不清晰。
+2. 按照新的工程结构规范重构：建立 config.py、core/、tools/、models/、ui/ 目录结构。
+3. 在 CLAUDE.md 中记录后续迭代的工程结构规则，保证后续工程结构的一致性。
+4. 修复 CLAUDE.md 中目录结构与实际不符的问题（移除不存在的 tools/base.py）。
+
+### 变更
+- 新建目录结构：core/、tools/、models/、ui/
+- 新增 config.py - 配置和全局客户端
+- 新增 core/agent.py - Agent 核心循环逻辑
+- 新增 core/subagent.py - Subagent 实现
+- 新增 tools/filesystem.py - 文件工具
+- 新增 tools/shell.py - bash 工具
+- 新增 tools/todo.py - Todo 工具
+- 新增 tools/task.py - Task 工具定义
+- 新增 tools/__init__.py - 统一导出 TOOLS、DISPATCH 等
+- 新增 models/todo.py - Todo 数据类
+- 新增 ui/printer.py - 打印相关函数
+- 重构 main.py - 仅保留 CLI 交互逻辑
+- 删除旧文件：todo_manager.py、tool_use.py
+- 更新 CLAUDE.md，添加工程结构规范
+- 修复 CLAUDE.md 中目录结构与实际不符的问题
+
+---
+
 ## 2026-03-30: 新增 Subagents 功能
 
 ### 需求
