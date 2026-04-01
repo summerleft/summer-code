@@ -1,13 +1,13 @@
 from skills import load_skill, list_skills
 
 
-def run_load_skill(name: str, action: str = "load") -> str:
+def run_load_skill(action: str = "load", name: str = "") -> str:
     """
     Load a skill by name or list available skills.
 
     Args:
-        name: Name of the skill to load (required for 'load' action)
         action: 'load' to load a skill, 'list' to list available skills
+        name: Name of the skill to load (required for 'load' action)
 
     Returns:
         Skill content or list of skills
