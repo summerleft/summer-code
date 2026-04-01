@@ -75,7 +75,7 @@ def run_agent_loop(messages: list, tools: list, dispatch: dict,
                 if show_output:
                     if tool_name in ("todo", "task"):
                         print(output)
-                    else:
+                    elif tool_name != "load_skill":
                         print(output[:200])
                 results.append({"type": "tool_result", "tool_use_id": block.id,
                                 "content": output})
