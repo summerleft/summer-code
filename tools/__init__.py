@@ -7,18 +7,31 @@ from tools.filesystem import (
     run_edit_file,
 )
 from tools.shell import BASH_TOOL, run_bash
-from tools.todo import TODO_TOOL, run_todo, get_todo_summary
 from tools.task import TASK_TOOL, run_task, register_task_handler
 from tools.skill import LOAD_SKILL_TOOL, run_load_skill
 from tools.compact import COMPACT_TOOL, run_compact, register_compact_handler, get_compact_handler
+from tools.task_manager import (
+    TASK_CREATE_TOOL,
+    TASK_UPDATE_TOOL,
+    TASK_LIST_TOOL,
+    TASK_GET_TOOL,
+    create_task,
+    update_task,
+    list_tasks,
+    get_task,
+    get_task_summary,
+)
 
 TOOLS = [
     BASH_TOOL,
     READ_FILE_TOOL,
     WRITE_FILE_TOOL,
     EDIT_FILE_TOOL,
-    TODO_TOOL,
     TASK_TOOL,
+    TASK_CREATE_TOOL,
+    TASK_UPDATE_TOOL,
+    TASK_LIST_TOOL,
+    TASK_GET_TOOL,
     LOAD_SKILL_TOOL,
     COMPACT_TOOL,
 ]
@@ -28,8 +41,11 @@ DISPATCH = {
     "read_file": lambda **kwargs: run_read_file(**kwargs),
     "write_file": lambda **kwargs: run_write_file(**kwargs),
     "edit_file": lambda **kwargs: run_edit_file(**kwargs),
-    "todo": lambda **kwargs: run_todo(**kwargs),
     "task": lambda **kwargs: run_task(**kwargs),
+    "task_create": lambda **kwargs: create_task(**kwargs),
+    "task_update": lambda **kwargs: update_task(**kwargs),
+    "task_list": lambda **kwargs: list_tasks(**kwargs),
+    "task_get": lambda **kwargs: get_task(**kwargs),
     "load_skill": lambda **kwargs: run_load_skill(**kwargs),
     "compact": lambda **kwargs: run_compact(**kwargs),
 }
@@ -46,5 +62,5 @@ __all__ = [
     "register_task_handler",
     "register_compact_handler",
     "get_compact_handler",
-    "get_todo_summary",
+    "get_task_summary",
 ]

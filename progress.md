@@ -2,6 +2,41 @@
 
 ## 未提交
 
+### 需求
+1. 优化 Task Manager 用户体验：
+   - 已完成任务在列表中只显示数量，不展开详情
+   - 任务列表不显示 ID（人不需要知道，Agent 内部用）
+   - 依赖关系显示任务名称而不是 ID
+   - 工具返回值给 Agent 包含 ID（Agent 需要调用 task_update/task_get）
+
+### 变更
+- 更新 `tools/task_manager.py` - 隐藏任务 ID 显示，依赖用名称展示，已完成任务只显示数量
+
+---
+
+## 2026-04-01: 新增 Task Manager 替换 Todo Manager
+
+### 需求
+1. 用新的 Task Manager 替换 Todo Manager，支持：
+   - 每个任务作为独立 JSON 文件持久化存储（.tasks/ 目录）
+   - 任务依赖关系（blockedBy）
+   - 自动解锁机制（任务完成后从其他任务的 blockedBy 中移除）
+   - BLOCKED/PENDING/IN_PROGRESS/COMPLETED 状态机
+   - 四个工具：task_create, task_update, task_list, task_get
+
+### 变更
+- 新增 `models/task.py` - TaskStatus 枚举和 Task 数据类（带 blocked_by 和时间戳）
+- 新增 `tools/task_manager.py` - TaskManager 实现，JSON 文件持久化，依赖自动解锁
+- 更新 `tools/__init__.py` - 导出四个新 task 工具，移除 todo 相关
+- 更新 `core/agent.py` - task_used 跟踪，新工具打印逻辑，修复返回值变量名
+- 更新 `ui/printer.py` - print_task_summary 替换 print_todo_summary
+- 更新 `ui/__init__.py` - 导出 print_task_summary
+- 更新 `main.py` - /task 命令替换 /todo，提醒文案更新
+- 更新 `config.py` - system prompt 提及 task 工具
+- 更新 `models/__init__.py` - 导出 Task/TaskStatus 替代 Todo/TodoStatus
+- 删除 `tools/todo.py` 和 `models/todo.py`
+- 更新 `.gitignore` - 添加 `.tasks/` 目录
+
 ---
 
 ## 2026-04-01: 新增三层上下文压缩系统

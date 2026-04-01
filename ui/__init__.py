@@ -1,3 +1,3 @@
-from ui.printer import print_todo_summary
+from ui.printer import print_task_summary
 
-__all__ = ["print_todo_summary"]
+__all__ = ["print_task_summary"]

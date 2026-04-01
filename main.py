@@ -13,7 +13,7 @@ except Exception:
 from tools import register_task_handler, register_compact_handler
 from core import agent_loop, run_subagent
 from core.context import check_and_compact
-from ui import print_todo_summary
+from ui import print_task_summary
 
 # Use a mutable container to hold history so compact handler can modify it
 # without needing nonlocal/global
@@ -26,7 +26,7 @@ if __name__ == "__main__":
 
     # History is declared here so compact handler can access it
     history = _history_container
-    conversations_without_todo = 0
+    conversations_without_task = 0
     session_count = 1
 
     # Define compact handler that has access to history
@@ -42,8 +42,8 @@ if __name__ == "__main__":
     # Register the compact handler
     register_compact_handler(handle_compact)
 
-    # Show todo summary on startup
-    print_todo_summary()
+    # Show task summary on startup
+    print_task_summary()
 
     while True:
         # Generate prompt with incrementing session number
@@ -63,9 +63,9 @@ if __name__ == "__main__":
         if query.lower() in ("q", "exit", ""):
             break
 
-        # Handle /todo command
-        if query.lower() == "/todo":
-            print_todo_summary()
+        # Handle /task command
+        if query.lower() == "/task":
+            print_task_summary()
             continue
 
         # Handle /compact command
@@ -74,20 +74,20 @@ if __name__ == "__main__":
             print(f"\033[33m{result}\033[0m")
             continue
 
-        # Insert reminder if no todo used in recent 3 conversations
-        if conversations_without_todo >= 3:
-            history.append({"role": "user", "content": "Update your todos"})
-            conversations_without_todo = 0
+        # Insert reminder if no task used in recent 3 conversations
+        if conversations_without_task >= 3:
+            history.append({"role": "user", "content": "Update your tasks"})
+            conversations_without_task = 0
 
         history.append({"role": "user", "content": query})
-        todo_used = agent_loop(history)
+        task_used = agent_loop(history)
 
-        # Print todo summary if todo was used
-        if todo_used:
-            print_todo_summary()
-            conversations_without_todo = 0
+        # Print task summary if task was used
+        if task_used:
+            print_task_summary()
+            conversations_without_task = 0
         else:
-            conversations_without_todo += 1
+            conversations_without_task += 1
 
         response_content = history[-1]["content"]
         if isinstance(response_content, list):

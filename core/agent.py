@@ -18,9 +18,9 @@ def run_agent_loop(messages: list, tools: list, dispatch: dict,
         show_output: Whether to print tool execution output
 
     Returns:
-        (todo_used, final_text) where final_text is the last assistant message text
+        (task_used, final_text) where final_text is the last assistant message text
     """
-    todo_used = False
+    task_used = False
     final_text = ""
 
     while True:
@@ -44,7 +44,7 @@ def run_agent_loop(messages: list, tools: list, dispatch: dict,
             for block in response.content:
                 if hasattr(block, "type") and block.type == "text":
                     final_text += block.text
-            return todo_used, final_text
+            return task_used, final_text
 
         results = []
         for block in response.content:
@@ -52,8 +52,8 @@ def run_agent_loop(messages: list, tools: list, dispatch: dict,
                 tool_name = block.name
                 tool_input = block.input
 
-                if tool_name == "todo":
-                    todo_used = True
+                if tool_name in ("task_create", "task_update", "task_list", "task_get"):
+                    task_used = True
 
                 # Print tool call info
                 if show_output:
@@ -65,10 +65,16 @@ def run_agent_loop(messages: list, tools: list, dispatch: dict,
                         print(f"\033[33mwrite_file: {tool_input['file_path']}\033[0m")
                     elif tool_name == "edit_file":
                         print(f"\033[33medit_file: {tool_input['file_path']}\033[0m")
-                    elif tool_name == "todo":
-                        print(f"\033[33mtodo: {tool_input['action']}\033[0m")
                     elif tool_name == "task":
                         print(f"\033[33mtask: {tool_input['description'][:50]}...\033[0m")
+                    elif tool_name == "task_create":
+                        print(f"\033[33mtask_create: {tool_input['subject'][:50]}...\033[0m")
+                    elif tool_name == "task_update":
+                        print(f"\033[33mtask_update: #{tool_input['task_id']}\033[0m")
+                    elif tool_name == "task_list":
+                        print(f"\033[33mtask_list\033[0m")
+                    elif tool_name == "task_get":
+                        print(f"\033[33mtask_get: #{tool_input['task_id']}\033[0m")
                     elif tool_name == "load_skill":
                         action = tool_input.get('action', 'load')
                         if action == 'list':
@@ -84,7 +90,7 @@ def run_agent_loop(messages: list, tools: list, dispatch: dict,
 
                 # Print output
                 if show_output:
-                    if tool_name in ("todo", "task"):
+                    if tool_name in ("task", "task_create", "task_update", "task_list", "task_get"):
                         print(output)
                     elif tool_name != "load_skill":
                         print(output[:200])
@@ -94,7 +100,7 @@ def run_agent_loop(messages: list, tools: list, dispatch: dict,
 
 
 def agent_loop(messages: list) -> bool:
-    """Run main agent loop. Returns True if todo tool was used."""
+    """Run main agent loop. Returns True if task tools were used."""
     from tools import TOOLS, DISPATCH
-    todo_used, _ = run_agent_loop(messages, TOOLS, DISPATCH, show_output=True)
-    return todo_used
+    task_used, _ = run_agent_loop(messages, TOOLS, DISPATCH, show_output=True)
+    return task_used

@@ -1,3 +1,3 @@
-from models.todo import Todo, TodoStatus
+from models.task import Task, TaskStatus
 
-__all__ = ["Todo", "TodoStatus"]
+__all__ = ["Task", "TaskStatus"]
