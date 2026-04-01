@@ -1,5 +1,16 @@
 # 迭代记录
 
+## 未提交
+
+### 需求
+1. 修复 load_skill 工具调用后结果打印两次的问题。
+
+### 变更
+- 修复 `tools/skill.py` 中参数顺序问题（action 在前，name 可选）
+- 修复 `core/agent.py` 中 load_skill 工具输出重复打印问题（不打印工具输出，只看 agent 自然语言回复）
+
+---
+
 ## 2026-04-01: 新增 Skill Loader 系统
 
 ### 需求

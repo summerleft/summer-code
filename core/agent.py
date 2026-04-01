@@ -73,7 +73,7 @@ def run_agent_loop(messages: list, tools: list, dispatch: dict,
 
                 # Print output
                 if show_output:
-                    if tool_name in ("todo", "task", "load_skill"):
+                    if tool_name in ("todo", "task"):
                         print(output)
                     else:
                         print(output[:200])
