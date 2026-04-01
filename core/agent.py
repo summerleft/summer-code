@@ -1,6 +1,7 @@
-from typing import Tuple
+from typing import Tuple, Callable, Optional
 
 from config import client, MODEL, SYSTEM
+from core.context import micro_compact, check_and_compact, full_compact
 
 
 def run_agent_loop(messages: list, tools: list, dispatch: dict,
@@ -23,8 +24,16 @@ def run_agent_loop(messages: list, tools: list, dispatch: dict,
     final_text = ""
 
     while True:
+        # Layer 1: Micro compact - replace tool results with placeholders
+        compacted_messages = micro_compact(messages)
+
+        # Layer 2: Check token threshold and do full compact if needed
+        compacted_messages, did_compact, saved_path = check_and_compact(compacted_messages)
+        if did_compact and show_output:
+            print(f"\033[33m[Conversation compacted, full history saved to {saved_path.name}]\033[0m")
+
         response = client.messages.create(
-            model=MODEL, system=system_prompt, messages=messages,
+            model=MODEL, system=system_prompt, messages=compacted_messages,
             tools=tools, max_tokens=8000
         )
 
@@ -66,6 +75,8 @@ def run_agent_loop(messages: list, tools: list, dispatch: dict,
                             print(f"\033[33mload_skill: list\033[0m")
                         else:
                             print(f"\033[33mload_skill: {tool_input.get('name', '')}\033[0m")
+                    elif tool_name == "compact":
+                        print(f"\033[33mcompact\033[0m")
 
                 # Execute tool
                 func = dispatch[tool_name]

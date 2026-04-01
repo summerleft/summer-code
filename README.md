@@ -39,11 +39,35 @@
   - 支持 list 操作查看可用技能
   - 技能存储在 `skills/<name>/SKILL.md`，带 YAML frontmatter
 
+- **compact** - 手动压缩对话
+  - 手动触发对话历史压缩
+  - 完整对话保存到 `.conversations/` 目录
+  - 对话历史替换为 LLM 生成的摘要
+
+### 上下文压缩系统
+
+三层上下文压缩机制，有效处理上下文窗口限制：
+
+1. **Layer 1: Micro Compact**（每次 LLM 调用前）
+   - 自动将 tool results 替换为占位符 `[tool result elided]`
+   - 保留对话结构，大幅减少 token 消耗
+
+2. **Layer 2: Threshold Compact**（自动触发）
+   - 当 token 超过 50000 阈值时自动触发
+   - 保存完整对话到 `.conversations/` 目录
+   - 用 LLM 生成的摘要替换对话历史
+
+3. **Layer 3: Manual Compact**（用户触发）
+   - 用户输入 `/compact` 命令手动触发
+   - Agent 可使用 `compact` 工具触发
+   - 功能与 Layer 2 相同
+
 ### 用户界面特性
 
 - 启动时显示 todo 列表
 - 每次用户输入前显示 todo 列表
 - 输入 `/todo` 命令可查看 todo 列表
+- 输入 `/compact` 命令可手动压缩对话历史
 - 彩色输出显示工具调用信息
 
 ## 技能系统
@@ -93,13 +117,15 @@ python main.py
 ├── config.py        # 配置和全局客户端
 ├── core/            # 核心逻辑层
 │   ├── agent.py     # Agent 核心循环
-│   └── subagent.py  # Subagent 实现
+│   ├── subagent.py  # Subagent 实现
+│   └── context.py   # 三层上下文压缩系统
 ├── tools/           # 工具层
 │   ├── filesystem.py # 文件工具
 │   ├── shell.py     # bash 工具
 │   ├── todo.py      # Todo 工具
 │   ├── task.py      # Task 工具定义
 │   ├── skill.py     # load_skill 工具
+│   ├── compact.py   # compact 工具
 │   └── __init__.py  # 统一导出
 ├── models/          # 数据模型层
 │   └── todo.py      # Todo 数据类

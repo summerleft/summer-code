@@ -32,19 +32,23 @@ my-code-agent/
 ├── core/                      # 核心逻辑层
 │   ├── __init__.py
 │   ├── agent.py              # Agent 核心循环逻辑
-│   └── subagent.py           # Subagent 实现
+│   ├── subagent.py           # Subagent 实现
+│   └── context.py            # 三层上下文压缩系统
 ├── tools/                     # 工具层
 │   ├── __init__.py           # 导出 TOOLS, DISPATCH 等
 │   ├── filesystem.py         # 文件工具 (read_file/write_file/edit_file)
 │   ├── shell.py              # bash 工具
 │   ├── todo.py               # Todo 工具
-│   └── task.py               # Task 工具定义（通过注册模式实现）
+│   ├── task.py               # Task 工具定义（通过注册模式实现）
+│   ├── skill.py              # load_skill 工具
+│   └── compact.py            # compact 工具
 ├── models/                    # 数据模型层
 │   ├── __init__.py
 │   └── todo.py               # Todo 数据类
-└── ui/                        # UI 层
-    ├── __init__.py
-    └── printer.py            # 打印相关函数
+├── ui/                        # UI 层
+│   ├── __init__.py
+│   └── printer.py            # 打印相关函数
+└── .conversations/            # 保存的完整对话历史（git 忽略）
 ```
 
 ### 模块职责划分

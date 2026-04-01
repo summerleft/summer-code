@@ -10,18 +10,37 @@ except Exception:
     pt_prompt = None
     ANSI = None
 
-from tools import register_task_handler
+from tools import register_task_handler, register_compact_handler
 from core import agent_loop, run_subagent
+from core.context import check_and_compact
 from ui import print_todo_summary
+
+# Use a mutable container to hold history so compact handler can modify it
+# without needing nonlocal/global
+_history_container = []
 
 
 if __name__ == "__main__":
     # Register the task handler to avoid circular import
     register_task_handler(run_subagent)
 
-    history = []
+    # History is declared here so compact handler can access it
+    history = _history_container
     conversations_without_todo = 0
     session_count = 1
+
+    # Define compact handler that has access to history
+    def handle_compact():
+        if not history:
+            return "No conversation to compact"
+        compacted, did_compact, saved_path = check_and_compact(history, force=True)
+        if did_compact:
+            history[:] = compacted
+            return f"Conversation compacted. Full history saved to {saved_path.name}"
+        return "No compaction needed"
+
+    # Register the compact handler
+    register_compact_handler(handle_compact)
 
     # Show todo summary on startup
     print_todo_summary()
@@ -47,6 +66,12 @@ if __name__ == "__main__":
         # Handle /todo command
         if query.lower() == "/todo":
             print_todo_summary()
+            continue
+
+        # Handle /compact command
+        if query.lower() == "/compact":
+            result = handle_compact()
+            print(f"\033[33m{result}\033[0m")
             continue
 
         # Insert reminder if no todo used in recent 3 conversations

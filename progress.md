@@ -2,12 +2,25 @@
 
 ## 未提交
 
+---
+
+## 2026-04-01: 新增三层上下文压缩系统
+
 ### 需求
-1. 修复 load_skill 工具调用后结果打印两次的问题。
+1. 实现三层上下文压缩系统，解决上下文窗口限制问题：
+   - Layer 1: micro_compact - 每次 LLM 调用前，将 tool results 替换为占位符
+   - Layer 2: 当 tokens > 50000 阈值时，保存完整对话到磁盘，让 LLM 生成摘要
+   - Layer 3: 当用户手动调用 "compact" 工具时，触发与 Layer 2 相同的压缩功能
 
 ### 变更
 - 修复 `tools/skill.py` 中参数顺序问题（action 在前，name 可选）
 - 修复 `core/agent.py` 中 load_skill 工具输出重复打印问题（不打印工具输出，只看 agent 自然语言回复）
+- 新增 `core/context.py` - 三层上下文压缩系统实现
+- 新增 `tools/compact.py` - compact 工具（使用注册模式）
+- 更新 `core/agent.py` - 集成 micro_compact 和阈值压缩
+- 更新 `tools/__init__.py` - 导出 compact 工具
+- 更新 `main.py` - 注册 compact 处理器，支持 `/compact` 命令
+- 更新 `.gitignore` - 忽略 `.conversations/` 目录
 
 ---
 

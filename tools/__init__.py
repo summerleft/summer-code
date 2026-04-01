@@ -10,6 +10,7 @@ from tools.shell import BASH_TOOL, run_bash
 from tools.todo import TODO_TOOL, run_todo, get_todo_summary
 from tools.task import TASK_TOOL, run_task, register_task_handler
 from tools.skill import LOAD_SKILL_TOOL, run_load_skill
+from tools.compact import COMPACT_TOOL, run_compact, register_compact_handler, get_compact_handler
 
 TOOLS = [
     BASH_TOOL,
@@ -19,6 +20,7 @@ TOOLS = [
     TODO_TOOL,
     TASK_TOOL,
     LOAD_SKILL_TOOL,
+    COMPACT_TOOL,
 ]
 
 DISPATCH = {
@@ -29,6 +31,7 @@ DISPATCH = {
     "todo": lambda **kwargs: run_todo(**kwargs),
     "task": lambda **kwargs: run_task(**kwargs),
     "load_skill": lambda **kwargs: run_load_skill(**kwargs),
+    "compact": lambda **kwargs: run_compact(**kwargs),
 }
 
 # Tools without task (for subagents to prevent recursion)
@@ -41,5 +44,7 @@ __all__ = [
     "TOOLS_WITHOUT_TASK",
     "DISPATCH_WITHOUT_TASK",
     "register_task_handler",
+    "register_compact_handler",
+    "get_compact_handler",
     "get_todo_summary",
 ]
