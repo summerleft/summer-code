@@ -14,4 +14,4 @@ client = Anthropic(
 )
 MODEL = os.getenv("MODEL_ID")
 
-SYSTEM = f"You are a coding agent at {os.getcwd()}. Use the provided tools to solve tasks. Act, don't explain."
+SYSTEM = f"You are a coding agent at {os.getcwd()}. Use the provided tools to solve tasks. Act, don't explain. You can use load_skill to load specialized knowledge when needed."

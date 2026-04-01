@@ -9,6 +9,7 @@ from tools.filesystem import (
 from tools.shell import BASH_TOOL, run_bash
 from tools.todo import TODO_TOOL, run_todo, get_todo_summary
 from tools.task import TASK_TOOL, run_task, register_task_handler
+from tools.skill import LOAD_SKILL_TOOL, run_load_skill
 
 TOOLS = [
     BASH_TOOL,
@@ -17,6 +18,7 @@ TOOLS = [
     EDIT_FILE_TOOL,
     TODO_TOOL,
     TASK_TOOL,
+    LOAD_SKILL_TOOL,
 ]
 
 DISPATCH = {
@@ -26,6 +28,7 @@ DISPATCH = {
     "edit_file": lambda **kwargs: run_edit_file(**kwargs),
     "todo": lambda **kwargs: run_todo(**kwargs),
     "task": lambda **kwargs: run_task(**kwargs),
+    "load_skill": lambda **kwargs: run_load_skill(**kwargs),
 }
 
 # Tools without task (for subagents to prevent recursion)

@@ -1,5 +1,26 @@
 # 迭代记录
 
+## 2026-04-01: 新增 Skill Loader 系统
+
+### 需求
+1. 设计 skill loader 系统，扫描 `skills/<name>/SKILL.md` 文件。
+2. SKILL.md 文件带有 YAML frontmatter。
+3. 添加一个名为 "load_skill" 的工具，agent 可以用它按名称加载专门知识。
+4. 在 system prompt 中提示 agent 可以使用 load_skill 工具加载专门知识。
+
+### 变更
+- 新增 `skills/` 目录结构
+- 新增 `skills/loader.py` - Skill 加载器，支持 YAML frontmatter 解析
+- 新增 `skills/__init__.py` - 导出技能加载接口
+- 新增 `tools/skill.py` - load_skill 工具（支持 load/list 操作）
+- 更新 `tools/__init__.py` 导出新工具
+- 更新 `core/agent.py` 支持打印 load_skill 工具调用
+- 新增 `skills/example/SKILL.md` - 示例技能
+- 更新 `config.py` 在 system prompt 中提示 load_skill 可用
+- 更新 `README.md` 添加技能系统文档
+
+---
+
 ## 2026-04-01: 重构项目结构
 
 ### 需求

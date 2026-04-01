@@ -60,6 +60,12 @@ def run_agent_loop(messages: list, tools: list, dispatch: dict,
                         print(f"\033[33mtodo: {tool_input['action']}\033[0m")
                     elif tool_name == "task":
                         print(f"\033[33mtask: {tool_input['description'][:50]}...\033[0m")
+                    elif tool_name == "load_skill":
+                        action = tool_input.get('action', 'load')
+                        if action == 'list':
+                            print(f"\033[33mload_skill: list\033[0m")
+                        else:
+                            print(f"\033[33mload_skill: {tool_input.get('name', '')}\033[0m")
 
                 # Execute tool
                 func = dispatch[tool_name]
@@ -67,7 +73,7 @@ def run_agent_loop(messages: list, tools: list, dispatch: dict,
 
                 # Print output
                 if show_output:
-                    if tool_name in ("todo", "task"):
+                    if tool_name in ("todo", "task", "load_skill"):
                         print(output)
                     else:
                         print(output[:200])

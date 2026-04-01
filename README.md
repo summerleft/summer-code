@@ -34,12 +34,42 @@
   - 防止递归调用：子代理没有 task 工具
   - 用于处理长对话中的任务，避免上下文过长
 
+- **load_skill** - 加载技能
+  - 按名称加载专门知识
+  - 支持 list 操作查看可用技能
+  - 技能存储在 `skills/<name>/SKILL.md`，带 YAML frontmatter
+
 ### 用户界面特性
 
 - 启动时显示 todo 列表
 - 每次用户输入前显示 todo 列表
 - 输入 `/todo` 命令可查看 todo 列表
 - 彩色输出显示工具调用信息
+
+## 技能系统
+
+### 技能目录结构
+
+```
+skills/
+└── <skill-name>/
+    └── SKILL.md
+```
+
+### SKILL.md 格式
+
+```markdown
+---
+name: Skill Name
+version: 1.0.0
+author: Author Name
+category: category
+---
+
+# Skill Content
+
+这里是技能的内容，会被加载到 LLM 上下文中。
+```
 
 ## 快速开始
 
@@ -59,9 +89,25 @@ python main.py
 
 ```
 .
-├── main.py          # 主程序入口
-├── tool_use.py      # 工具定义和分发
-├── todo_manager.py  # Todo 管理
+├── main.py          # 主程序入口（仅 CLI 交互）
+├── config.py        # 配置和全局客户端
+├── core/            # 核心逻辑层
+│   ├── agent.py     # Agent 核心循环
+│   └── subagent.py  # Subagent 实现
+├── tools/           # 工具层
+│   ├── filesystem.py # 文件工具
+│   ├── shell.py     # bash 工具
+│   ├── todo.py      # Todo 工具
+│   ├── task.py      # Task 工具定义
+│   ├── skill.py     # load_skill 工具
+│   └── __init__.py  # 统一导出
+├── models/          # 数据模型层
+│   └── todo.py      # Todo 数据类
+├── ui/              # UI 层
+│   └── printer.py   # 打印函数
+├── skills/          # 技能目录
+│   └── example/     # 示例技能
+│       └── SKILL.md
 ├── CLAUDE.md        # 开发规则
 ├── progress.md      # 迭代记录
 └── README.md        # 项目文档
