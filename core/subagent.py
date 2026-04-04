@@ -1,6 +1,5 @@
 from config import SYSTEM
 from core.agent import run_agent_loop
-from tools import TOOLS_WITHOUT_TASK, DISPATCH_WITHOUT_TASK
 
 
 def run_subagent(description: str) -> str:
@@ -13,6 +12,8 @@ def run_subagent(description: str) -> str:
     Returns:
         Subagent's final response text
     """
+    from tools import TOOLS_WITHOUT_TASK, DISPATCH_WITHOUT_TASK
+
     print(f"\033[35m╔══════════════════════════════════════╗\033[0m")
     print(f"\033[35m║     Starting Subagent                 ║\033[0m")
     print(f"\033[35m╚══════════════════════════════════════╝\033[0m")

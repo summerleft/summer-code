@@ -1,7 +1,8 @@
-from typing import Tuple, Callable, Optional
+from typing import Tuple
 
 from config import client, MODEL, SYSTEM
-from core.context import micro_compact, check_and_compact, full_compact
+from core.context import micro_compact, check_and_compact
+from core.background import background_manager
 
 
 def run_agent_loop(messages: list, tools: list, dispatch: dict,
@@ -23,7 +24,20 @@ def run_agent_loop(messages: list, tools: list, dispatch: dict,
     task_used = False
     final_text = ""
 
+    # Initialize background manager with dispatch
+    background_manager.set_dispatch(dispatch)
+
     while True:
+        # Check for completed background tasks and add to messages
+        background_messages = background_manager.get_and_clear_queue()
+        for bg_msg in background_messages:
+            if bg_msg["type"] == "task_completed":
+                content = f"[Background task #{bg_msg['task_id']} completed]\n\nTool: {bg_msg['tool_name']}\nResult:\n{bg_msg['result']}"
+                messages.append({"role": "user", "content": content})
+            elif bg_msg["type"] == "task_failed":
+                content = f"[Background task #{bg_msg['task_id']} failed]\n\nTool: {bg_msg['tool_name']}\nError: {bg_msg['error']}"
+                messages.append({"role": "user", "content": content})
+
         # Layer 1: Micro compact - replace tool results with placeholders
         compacted_messages = micro_compact(messages)
 
@@ -75,6 +89,12 @@ def run_agent_loop(messages: list, tools: list, dispatch: dict,
                         print(f"\033[33mtask_list\033[0m")
                     elif tool_name == "task_get":
                         print(f"\033[33mtask_get: #{tool_input['task_id']}\033[0m")
+                    elif tool_name == "background_run":
+                        print(f"\033[33mbackground_run: {tool_input['tool_name']}\033[0m")
+                    elif tool_name == "background_list":
+                        print(f"\033[33mbackground_list\033[0m")
+                    elif tool_name == "background_get":
+                        print(f"\033[33mbackground_get: #{tool_input['task_id']}\033[0m")
                     elif tool_name == "load_skill":
                         action = tool_input.get('action', 'load')
                         if action == 'list':
@@ -90,7 +110,8 @@ def run_agent_loop(messages: list, tools: list, dispatch: dict,
 
                 # Print output
                 if show_output:
-                    if tool_name in ("task", "task_create", "task_update", "task_list", "task_get"):
+                    if tool_name in ("task", "task_create", "task_update", "task_list", "task_get",
+                                    "background_run", "background_list", "background_get"):
                         print(output)
                     elif tool_name != "load_skill":
                         print(output[:200])

@@ -21,6 +21,14 @@ from tools.task_manager import (
     get_task,
     get_task_summary,
 )
+from tools.background import (
+    BACKGROUND_RUN_TOOL,
+    BACKGROUND_LIST_TOOL,
+    BACKGROUND_GET_TOOL,
+    background_run,
+    background_list,
+    background_get,
+)
 
 TOOLS = [
     BASH_TOOL,
@@ -32,6 +40,9 @@ TOOLS = [
     TASK_UPDATE_TOOL,
     TASK_LIST_TOOL,
     TASK_GET_TOOL,
+    BACKGROUND_RUN_TOOL,
+    BACKGROUND_LIST_TOOL,
+    BACKGROUND_GET_TOOL,
     LOAD_SKILL_TOOL,
     COMPACT_TOOL,
 ]
@@ -46,6 +57,9 @@ DISPATCH = {
     "task_update": lambda **kwargs: update_task(**kwargs),
     "task_list": lambda **kwargs: list_tasks(**kwargs),
     "task_get": lambda **kwargs: get_task(**kwargs),
+    "background_run": lambda **kwargs: background_run(**kwargs),
+    "background_list": lambda **kwargs: background_list(**kwargs),
+    "background_get": lambda **kwargs: background_get(**kwargs),
     "load_skill": lambda **kwargs: run_load_skill(**kwargs),
     "compact": lambda **kwargs: run_compact(**kwargs),
 }

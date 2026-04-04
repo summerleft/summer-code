@@ -3,6 +3,38 @@
 ## 未提交
 
 ### 需求
+1. 修复循环依赖问题
+
+### 变更
+- 更新 `core/subagent.py` - 将 TOOLS_WITHOUT_TASK/DISPATCH_WITHOUT_TASK 导入移到函数内部
+- 更新 `core/agent.py` - 移除未使用的导入（Callable, Optional, full_compact）
+
+---
+
+## 2026-04-04: 新增 Background Manager
+
+### 需求
+1. 新增 Background Manager，支持后台运行长时间任务：
+   - 线程安全的 inform queue 跟踪任务状态
+   - `run()` 方法启动 daemon 线程并立即返回
+   - `_execute()` 方法在子进程中执行任务并把结果放入 inform queue
+   - 每次 LLM turn 清空 inform queue
+   - 三个工具：background_run, background_list, background_get
+   - 支持后台运行任意工具（不仅是 bash）
+   - 已完成任务结果自动加入对话
+
+### 变更
+- 新增 `core/background.py` - BackgroundManager 单例，线程安全队列，任务跟踪
+- 新增 `tools/background.py` - background_run/background_list/background_get 工具
+- 更新 `tools/__init__.py` - 导出三个新工具
+- 更新 `core/agent.py` - 集成 BackgroundManager，每次轮询检查队列并添加完成任务到消息
+- 更新 `config.py` - system prompt 提及 background 工具
+
+---
+
+## 2026-04-04: 优化 Task Manager 用户体验
+
+### 需求
 1. 优化 Task Manager 用户体验：
    - 已完成任务在列表中只显示数量，不展开详情
    - 任务列表不显示 ID（人不需要知道，Agent 内部用）
