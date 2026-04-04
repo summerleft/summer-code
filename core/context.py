@@ -4,18 +4,14 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from config import WORKDIR, client, MODEL
+from config import WORKDIR, client, MODEL, COMPACT_THRESHOLD, KEEP_RECENT_TOOL_RESULTS
 
 
-COMPACT_THRESHOLD = 50000
 CONVERSATIONS_DIR = WORKDIR / ".conversations"
 CONVERSATIONS_DIR.mkdir(exist_ok=True)
 
 # Tool whitelist: keep full results for these tools
 TOOL_RESULT_WHITELIST = {"read_file"}
-
-# Keep full results for the N most recent tool calls
-KEEP_RECENT_TOOL_RESULTS = 3
 
 
 def _count_tokens(text: str) -> int:

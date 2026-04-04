@@ -1,13 +1,39 @@
 # 迭代记录
 
-## 未提交
-
-### 需求
-1. 修复循环依赖问题
+## 2026-04-04: 更新文档并移动 CLAUDE.md
 
 ### 变更
-- 更新 `core/subagent.py` - 将 TOOLS_WITHOUT_TASK/DISPATCH_WITHOUT_TASK 导入移到函数内部
-- 更新 `core/agent.py` - 移除未使用的导入（Callable, Optional, full_compact）
+- 更新 `.claude/CLAUDE.md` - 同步最新项目结构（background.py、task_manager.py、skills/loader.py、集中化 UI 打印模块约定）
+- 更新 `README.md` - 添加后台任务、Task Manager、配置常量等最新功能说明
+- 移动 `CLAUDE.md` → `.claude/CLAUDE.md`
+
+---
+
+## 2026-04-04: 重构：集中化 UI 打印模块
+
+### 需求
+1. 代码库中存在大量分散的 `print()` 语句，使用硬编码的 ANSI 颜色码
+2. `ui/printer.py` 模块未被充分利用，仅提供一个函数
+3. 存在魔术数字硬编码在 `core/agent.py` 和 `core/context.py` 中
+4. `core/agent.py` 中的工具调用日志使用冗长的 if-elif 链
+
+### 变更
+- 增强 `ui/printer.py` - 添加完整的打印工具集：
+  - `Colors` 类统一管理 ANSI 颜色常量
+  - `print_tool_call()` - 替换冗长的 if-elif 链
+  - `print_tool_output()` - 标准化工具输出打印
+  - `print_status()` - 通用状态消息打印
+  - `print_compact_notification()` - 上下文压缩通知
+  - `print_subagent_header()` / `print_subagent_footer()` - 子代理横幅
+  - `print_response()` - 最终响应打印
+- 更新 `config.py` - 添加可配置常量：
+  - `MAX_TOKENS = 8000`
+  - `COMPACT_THRESHOLD = 50000`
+  - `KEEP_RECENT_TOOL_RESULTS = 3`
+- 重构 `core/agent.py` - 使用集中化打印函数，从 config 导入常量
+- 重构 `core/subagent.py` - 使用集中化打印函数
+- 重构 `main.py` - 使用集中化打印函数
+- 更新 `core/context.py` - 从 config 导入常量
 
 ---
 

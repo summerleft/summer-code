@@ -1,5 +1,6 @@
 from config import SYSTEM
 from core.agent import run_agent_loop
+from ui.printer import print_subagent_header, print_subagent_footer
 
 
 def run_subagent(description: str) -> str:
@@ -14,11 +15,7 @@ def run_subagent(description: str) -> str:
     """
     from tools import TOOLS_WITHOUT_TASK, DISPATCH_WITHOUT_TASK
 
-    print(f"\033[35m╔══════════════════════════════════════╗\033[0m")
-    print(f"\033[35m║     Starting Subagent                 ║\033[0m")
-    print(f"\033[35m╚══════════════════════════════════════╝\033[0m")
-    print(f"\033[35mTask: {description}\033[0m")
-    print()
+    print_subagent_header(description)
 
     subagent_messages = [{"role": "user", "content": description}]
     _, result = run_agent_loop(
@@ -29,9 +26,6 @@ def run_subagent(description: str) -> str:
         show_output=True
     )
 
-    print()
-    print(f"\033[35m╔══════════════════════════════════════╗\033[0m")
-    print(f"\033[35m║     Subagent Complete                  ║\033[0m")
-    print(f"\033[35m╚══════════════════════════════════════╝\033[0m")
+    print_subagent_footer()
 
     return result or "Subagent completed the task."

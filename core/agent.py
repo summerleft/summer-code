@@ -1,8 +1,9 @@
 from typing import Tuple
 
-from config import client, MODEL, SYSTEM
+from config import client, MODEL, SYSTEM, MAX_TOKENS
 from core.context import micro_compact, check_and_compact
 from core.background import background_manager
+from ui.printer import print_tool_call, print_tool_output, print_compact_notification
 
 
 def run_agent_loop(messages: list, tools: list, dispatch: dict,
@@ -43,12 +44,12 @@ def run_agent_loop(messages: list, tools: list, dispatch: dict,
 
         # Layer 2: Check token threshold and do full compact if needed
         compacted_messages, did_compact, saved_path = check_and_compact(compacted_messages)
-        if did_compact and show_output:
-            print(f"\033[33m[Conversation compacted, full history saved to {saved_path.name}]\033[0m")
+        if did_compact and show_output and saved_path:
+            print_compact_notification(saved_path)
 
         response = client.messages.create(
             model=MODEL, system=system_prompt, messages=compacted_messages,
-            tools=tools, max_tokens=8000
+            tools=tools, max_tokens=MAX_TOKENS
         )
 
         messages.append({"role": "assistant", "content": response.content})
@@ -71,38 +72,7 @@ def run_agent_loop(messages: list, tools: list, dispatch: dict,
 
                 # Print tool call info
                 if show_output:
-                    if tool_name == "bash":
-                        print(f"\033[33m$ {tool_input['command']}\033[0m")
-                    elif tool_name == "read_file":
-                        print(f"\033[33mread_file: {tool_input['file_path']}\033[0m")
-                    elif tool_name == "write_file":
-                        print(f"\033[33mwrite_file: {tool_input['file_path']}\033[0m")
-                    elif tool_name == "edit_file":
-                        print(f"\033[33medit_file: {tool_input['file_path']}\033[0m")
-                    elif tool_name == "task":
-                        print(f"\033[33mtask: {tool_input['description'][:50]}...\033[0m")
-                    elif tool_name == "task_create":
-                        print(f"\033[33mtask_create: {tool_input['subject'][:50]}...\033[0m")
-                    elif tool_name == "task_update":
-                        print(f"\033[33mtask_update: #{tool_input['task_id']}\033[0m")
-                    elif tool_name == "task_list":
-                        print(f"\033[33mtask_list\033[0m")
-                    elif tool_name == "task_get":
-                        print(f"\033[33mtask_get: #{tool_input['task_id']}\033[0m")
-                    elif tool_name == "background_run":
-                        print(f"\033[33mbackground_run: {tool_input['tool_name']}\033[0m")
-                    elif tool_name == "background_list":
-                        print(f"\033[33mbackground_list\033[0m")
-                    elif tool_name == "background_get":
-                        print(f"\033[33mbackground_get: #{tool_input['task_id']}\033[0m")
-                    elif tool_name == "load_skill":
-                        action = tool_input.get('action', 'load')
-                        if action == 'list':
-                            print(f"\033[33mload_skill: list\033[0m")
-                        else:
-                            print(f"\033[33mload_skill: {tool_input.get('name', '')}\033[0m")
-                    elif tool_name == "compact":
-                        print(f"\033[33mcompact\033[0m")
+                    print_tool_call(tool_name, tool_input)
 
                 # Execute tool
                 func = dispatch[tool_name]
@@ -110,11 +80,7 @@ def run_agent_loop(messages: list, tools: list, dispatch: dict,
 
                 # Print output
                 if show_output:
-                    if tool_name in ("task", "task_create", "task_update", "task_list", "task_get",
-                                    "background_run", "background_list", "background_get"):
-                        print(output)
-                    elif tool_name != "load_skill":
-                        print(output[:200])
+                    print_tool_output(output, tool_name)
                 results.append({"type": "tool_result", "tool_use_id": block.id,
                                 "content": output})
         messages.append({"role": "user", "content": results})

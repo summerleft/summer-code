@@ -23,16 +23,24 @@
   - 要求 old_string 只出现一次
   - 路径沙箱保护
 
-- **todo** - 任务管理
-  - 支持 add/start/complete/list 操作
-  - 同一时间只有一个 todo 可以处于 "in_progress" 状态
-  - 如果 3 次对话未使用 todo 工具，会自动提醒 "Update your todos"
+- **task_create / task_update / task_list / task_get** - 任务管理
+  - 每个任务作为独立 JSON 文件持久化存储（`.tasks/` 目录）
+  - 支持任务依赖关系（blockedBy）
+  - 自动解锁机制（任务完成后从其他任务的 blockedBy 中移除）
+  - BLOCKED/PENDING/IN_PROGRESS/COMPLETED 状态机
+  - 用户友好的显示：已完成任务只显示数量，隐藏任务 ID，依赖用名称展示
 
-- **task** - 子代理（Subagent）
+- **subagent (task)** - 子代理
   - 使用全新的上下文启动子代理
   - 子代理共享文件系统，但不共享对话历史
   - 防止递归调用：子代理没有 task 工具
   - 用于处理长对话中的任务，避免上下文过长
+
+- **background_run / background_list / background_get** - 后台任务管理
+  - 线程安全的任务队列跟踪状态
+  - 支持后台运行任意工具（不仅是 bash）
+  - 已完成任务结果自动加入对话
+  - 每次 LLM turn 检查并处理完成的后台任务
 
 - **load_skill** - 加载技能
   - 按名称加载专门知识
@@ -50,10 +58,11 @@
 
 1. **Layer 1: Micro Compact**（每次 LLM 调用前）
    - 自动将 tool results 替换为占位符 `[tool result elided]`
+   - 保留最近 `KEEP_RECENT_TOOL_RESULTS` 个 tool results 完整显示
    - 保留对话结构，大幅减少 token 消耗
 
 2. **Layer 2: Threshold Compact**（自动触发）
-   - 当 token 超过 50000 阈值时自动触发
+   - 当 token 超过 `COMPACT_THRESHOLD` 阈值时自动触发
    - 保存完整对话到 `.conversations/` 目录
    - 用 LLM 生成的摘要替换对话历史
 
@@ -64,11 +73,18 @@
 
 ### 用户界面特性
 
-- 启动时显示 todo 列表
-- 每次用户输入前显示 todo 列表
-- 输入 `/todo` 命令可查看 todo 列表
+- 启动时显示 task 列表
+- 每次用户输入前显示 task 摘要
+- 输入 `/task` 命令可查看完整 task 列表
 - 输入 `/compact` 命令可手动压缩对话历史
 - 彩色输出显示工具调用信息
+- 集中化打印模块，统一的输出风格
+
+### 配置常量（config.py）
+
+- `MAX_TOKENS = 8000` - LLM 单次请求最大 token 数
+- `COMPACT_THRESHOLD = 50000` - 触发自动压缩的 token 阈值
+- `KEEP_RECENT_TOOL_RESULTS = 3` - Micro Compact 时保留的最近 tool result 数量
 
 ## 技能系统
 
@@ -76,6 +92,8 @@
 
 ```
 skills/
+├── __init__.py
+├── loader.py
 └── <skill-name>/
     └── SKILL.md
 ```
@@ -113,28 +131,32 @@ python main.py
 
 ```
 .
-├── main.py          # 主程序入口（仅 CLI 交互）
-├── config.py        # 配置和全局客户端
-├── core/            # 核心逻辑层
-│   ├── agent.py     # Agent 核心循环
-│   ├── subagent.py  # Subagent 实现
-│   └── context.py   # 三层上下文压缩系统
-├── tools/           # 工具层
-│   ├── filesystem.py # 文件工具
-│   ├── shell.py     # bash 工具
-│   ├── todo.py      # Todo 工具
-│   ├── task.py      # Task 工具定义
-│   ├── skill.py     # load_skill 工具
-│   ├── compact.py   # compact 工具
-│   └── __init__.py  # 统一导出
-├── models/          # 数据模型层
-│   └── todo.py      # Todo 数据类
-├── ui/              # UI 层
-│   └── printer.py   # 打印函数
-├── skills/          # 技能目录
-│   └── example/     # 示例技能
+├── main.py              # 主程序入口（仅 CLI 交互）
+├── config.py            # 配置、全局客户端、常量定义
+├── core/                # 核心逻辑层
+│   ├── agent.py         # Agent 核心循环
+│   ├── subagent.py      # Subagent 实现
+│   ├── context.py       # 三层上下文压缩系统
+│   └── background.py    # Background Manager（后台任务）
+├── tools/               # 工具层
+│   ├── filesystem.py    # 文件工具
+│   ├── shell.py         # bash 工具
+│   ├── task_manager.py  # Task Manager 工具
+│   ├── skill.py         # load_skill 工具
+│   ├── compact.py       # compact 工具
+│   ├── background.py    # background 工具
+│   └── __init__.py      # 统一导出
+├── models/              # 数据模型层
+│   └── task.py          # Task 数据类和 TaskStatus 枚举
+├── ui/                  # UI 层
+│   └── printer.py       # 集中化打印工具集
+├── skills/              # 技能系统
+│   ├── loader.py        # 技能加载器
+│   └── <skill-name>/    # 具体技能目录
 │       └── SKILL.md
-├── CLAUDE.md        # 开发规则
-├── progress.md      # 迭代记录
-└── README.md        # 项目文档
+├── .tasks/              # Task 持久化存储（git 忽略）
+├── .conversations/      # 保存的完整对话历史（git 忽略）
+├── CLAUDE.md            # 开发规则
+├── progress.md          # 迭代记录
+└── README.md            # 项目文档
 ```

@@ -14,6 +14,7 @@ from tools import register_task_handler, register_compact_handler
 from core import agent_loop, run_subagent
 from core.context import check_and_compact
 from ui import print_task_summary
+from ui.printer import print_status, print_response
 
 # Use a mutable container to hold history so compact handler can modify it
 # without needing nonlocal/global
@@ -71,7 +72,7 @@ if __name__ == "__main__":
         # Handle /compact command
         if query.lower() == "/compact":
             result = handle_compact()
-            print(f"\033[33m{result}\033[0m")
+            print_status(result)
             continue
 
         # Insert reminder if no task used in recent 3 conversations
@@ -93,7 +94,7 @@ if __name__ == "__main__":
         if isinstance(response_content, list):
             for block in response_content:
                 if hasattr(block, "text"):
-                    print(block.text)
+                    print_response(block.text)
         print()
 
         # Increment session count for next prompt

@@ -28,27 +28,36 @@
 ```
 my-code-agent/
 ├── main.py                    # [轻量] CLI 入口，只负责交互
-├── config.py                  # 配置和全局客户端
+├── config.py                  # 配置和全局客户端、常量定义
 ├── core/                      # 核心逻辑层
 │   ├── __init__.py
 │   ├── agent.py              # Agent 核心循环逻辑
 │   ├── subagent.py           # Subagent 实现
-│   └── context.py            # 三层上下文压缩系统
+│   ├── context.py            # 三层上下文压缩系统
+│   └── background.py         # Background Manager（后台任务管理）
 ├── tools/                     # 工具层
 │   ├── __init__.py           # 导出 TOOLS, DISPATCH 等
 │   ├── filesystem.py         # 文件工具 (read_file/write_file/edit_file)
 │   ├── shell.py              # bash 工具
-│   ├── todo.py               # Todo 工具
-│   ├── task.py               # Task 工具定义（通过注册模式实现）
+│   ├── task_manager.py       # Task Manager 工具（task_create/task_update/task_list/task_get）
 │   ├── skill.py              # load_skill 工具
-│   └── compact.py            # compact 工具
+│   ├── compact.py            # compact 工具
+│   ├── background.py         # background 工具（background_run/background_list/background_get）
+│   └── task.py               # 旧 task 工具定义（保留用于注册模式）
 ├── models/                    # 数据模型层
 │   ├── __init__.py
-│   └── todo.py               # Todo 数据类
+│   └── task.py               # Task 数据类和 TaskStatus 枚举
 ├── ui/                        # UI 层
 │   ├── __init__.py
-│   └── printer.py            # 打印相关函数
-└── .conversations/            # 保存的完整对话历史（git 忽略）
+│   └── printer.py            # 集中化打印工具集（Colors、工具调用打印、状态打印等）
+├── skills/                    # 技能系统
+│   ├── __init__.py
+│   ├── loader.py             # 技能加载器
+│   └── <skill-name>/         # 具体技能目录
+│       └── SKILL.md          # 技能内容（带 YAML frontmatter）
+├── .tasks/                    # Task 持久化存储（git 忽略）
+├── .conversations/            # 保存的完整对话历史（git 忽略）
+└── .claude/                   # Claude 配置目录
 ```
 
 ### 模块职责划分
@@ -56,11 +65,12 @@ my-code-agent/
 | 模块 | 职责 |
 |------|------|
 | `main.py` | 仅作为 CLI 入口，负责用户交互循环 |
-| `config.py` | 全局配置、客户端初始化、常量定义 |
+| `config.py` | 全局配置、客户端初始化、常量定义（MAX_TOKENS、COMPACT_THRESHOLD 等） |
 | `core/` | Agent 核心逻辑，不依赖 tools/ 具体实现 |
 | `tools/` | 所有工具的定义和实现，通过 `__init__.py` 统一导出 |
 | `models/` | 纯数据类，无业务逻辑 |
-| `ui/` | 所有打印、输出格式化相关函数 |
+| `ui/` | 所有打印、输出格式化相关函数（集中化打印模块） |
+| `skills/` | 技能加载器和技能内容 |
 
 ### 新增功能的放置规则
 
@@ -80,5 +90,11 @@ my-code-agent/
 
 ### 避免循环依赖
 
-- 如果工具需要调用 core 层逻辑（如 task 工具），使用**注册模式**
+- 如果工具需要调用 core 层逻辑（如 task 工具、compact 工具），使用**注册模式**
 - 工具层只定义接口，实际实现在入口处注入
+
+### UI 打印模块约定
+
+- 所有打印操作统一通过 `ui/printer.py` 中的函数进行
+- 使用 `Colors` 类管理 ANSI 颜色常量，避免硬编码
+- 新增打印需求时，在 `ui/printer.py` 中添加对应函数，不要在业务代码中直接 `print()`
