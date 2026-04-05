@@ -4,10 +4,10 @@ from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from config import WORKDIR
+from config import APPDIR
 from models.task import Task, TaskStatus
 
-TASKS_DIR = WORKDIR / ".tasks"
+TASKS_DIR = APPDIR / ".tasks"
 TASKS_DIR.mkdir(exist_ok=True)
 
 

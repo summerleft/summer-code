@@ -1,5 +1,24 @@
 # 迭代记录
 
+## 2026-04-05: 配置全局命令行工具 `summer`
+
+### 需求
+1. 把项目变成可全局调用的命令行工具，在任意目录输入 `summer` 即可使用
+2. 数据目录（.tasks、.conversations）应该存储在应用配置目录，而不是当前工作目录
+3. .env 配置可以在当前目录或应用配置目录读取
+
+### 变更
+- 重构 `main.py` - 提取 `main()` 入口函数，添加 `_setup_workspace()` 和 `_get_app_dir()`
+- 更新 `config.py` - 添加 `_get_app_dir()`、`_get_work_dir()`，区分 `WORKDIR`（工作目录）和 `APPDIR`（数据目录）
+- 更新 `tools/task_manager.py` - 使用 `APPDIR` 存储任务数据
+- 更新 `core/context.py` - 使用 `APPDIR` 存储对话历史
+- 更新 `pyproject.toml` - 添加 `[project.scripts]` 配置 `summer = "main:main"`，添加 setuptools 包配置
+- 更新 `README.md` - 添加全局命令使用说明
+- 更新 `.gitignore` - 添加 *.egg-info/、dist/、build/
+- 用 `uv tool install -e .` 安装为全局工具
+
+---
+
 ## 2026-04-04: 更新文档并移动 CLAUDE.md
 
 ### 变更

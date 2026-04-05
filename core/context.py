@@ -4,10 +4,10 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from config import WORKDIR, client, MODEL, COMPACT_THRESHOLD, KEEP_RECENT_TOOL_RESULTS
+from config import APPDIR, client, MODEL, COMPACT_THRESHOLD, KEEP_RECENT_TOOL_RESULTS
 
 
-CONVERSATIONS_DIR = WORKDIR / ".conversations"
+CONVERSATIONS_DIR = APPDIR / ".conversations"
 CONVERSATIONS_DIR.mkdir(exist_ok=True)
 
 # Tool whitelist: keep full results for these tools

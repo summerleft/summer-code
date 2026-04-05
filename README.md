@@ -115,6 +115,23 @@ category: category
 
 ## 快速开始
 
+### 作为全局命令使用（推荐）
+
+```bash
+# 在项目目录下安装为全局命令
+uv tool install -e .
+
+# 配置环境变量（全局配置）
+cp .env.example ~/Library/Application\ Support/summer/.env
+# 编辑 ~/Library/Application\ Support/summer/.env，填入你的 API 配置
+
+# 在任意目录使用
+cd ~/your/project
+summer
+```
+
+### 作为本地项目运行
+
 ```bash
 # 安装依赖
 uv sync
@@ -125,6 +142,44 @@ cp .env.example .env
 
 # 运行
 python main.py
+```
+
+## 全局命令使用说明
+
+### 数据目录
+
+应用数据存储在以下位置：
+
+| 平台 | 路径 |
+|------|------|
+| macOS | `~/Library/Application Support/summer/` |
+| Linux | `~/.config/summer/` |
+| Windows | `~/AppData/Roaming/summer/` |
+
+### 配置文件
+
+- **项目配置**：在当前项目目录放置 `.env`，仅对该项目生效
+- **全局配置**：在数据目录放置 `.env`，作为默认配置
+
+### 开发模式下的代码更新
+
+由于使用 `uv tool install -e .`（可编辑模式）安装：
+
+| 变更类型 | 是否需要重新安装 |
+|---------|-----------------|
+| 修改 .py 代码文件 | 自动生效，无需操作 |
+| 修改 pyproject.toml（新增依赖等） | 需要重新运行 `uv tool install -e .` |
+| 新增依赖包 | 需要重新运行 `uv tool install -e .` |
+
+重新安装命令：
+```bash
+uv tool uninstall my-code-agent
+uv tool install -e .
+```
+
+查看已安装的工具：
+```bash
+uv tool list
 ```
 
 ## 项目结构

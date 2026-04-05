@@ -10,6 +10,10 @@ except Exception:
     pt_prompt = None
     ANSI = None
 
+import os
+import sys
+from pathlib import Path
+
 from tools import register_task_handler, register_compact_handler
 from core import agent_loop, run_subagent
 from core.context import check_and_compact
@@ -21,7 +25,46 @@ from ui.printer import print_status, print_response
 _history_container = []
 
 
-if __name__ == "__main__":
+def _get_app_dir() -> Path:
+    """Get application data directory, create if it doesn't exist."""
+    if sys.platform == "darwin":
+        app_dir = Path.home() / "Library" / "Application Support" / "summer"
+    elif sys.platform == "win32":
+        app_dir = Path.home() / "AppData" / "Roaming" / "summer"
+    else:
+        app_dir = Path.home() / ".config" / "summer"
+    app_dir.mkdir(parents=True, exist_ok=True)
+    return app_dir
+
+
+def _setup_workspace():
+    """Setup workspace directories and environment."""
+    app_dir = _get_app_dir()
+
+    # Set working directory to current directory where user runs `summer`
+    # But store data (tasks, conversations) in app_dir
+    os.environ["SUMMER_APP_DIR"] = str(app_dir)
+    os.environ["SUMMER_WORK_DIR"] = str(Path.cwd())
+
+    # Ensure data directories exist
+    (app_dir / ".tasks").mkdir(exist_ok=True)
+    (app_dir / ".conversations").mkdir(exist_ok=True)
+
+    # Check for .env in current directory or app directory
+    from dotenv import load_dotenv
+    env_path = Path.cwd() / ".env"
+    if not env_path.exists():
+        env_path = app_dir / ".env"
+        if env_path.exists():
+            load_dotenv(env_path)
+    else:
+        load_dotenv(env_path)
+
+
+def main():
+    """Main entry point for the summer command."""
+    _setup_workspace()
+
     # Register the task handler to avoid circular import
     register_task_handler(run_subagent)
 
@@ -99,3 +142,7 @@ if __name__ == "__main__":
 
         # Increment session count for next prompt
         session_count += 1
+
+
+if __name__ == "__main__":
+    main()
