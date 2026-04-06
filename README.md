@@ -24,11 +24,13 @@
   - 路径沙箱保护
 
 - **task_create / task_update / task_list / task_get** - 任务管理
-  - 每个任务作为独立 JSON 文件持久化存储（`.tasks/` 目录）
+  - 每个任务作为独立 JSON 文件持久化存储
   - 支持任务依赖关系（blockedBy）
   - 自动解锁机制（任务完成后从其他任务的 blockedBy 中移除）
   - BLOCKED/PENDING/IN_PROGRESS/COMPLETED 状态机
   - 用户友好的显示：已完成任务只显示数量，隐藏任务 ID，依赖用名称展示
+  - **工作区隔离**：不同目录的任务完全隔离存储
+  - **会话隔离**：每次启动时自动归档旧任务，默认新会话从空任务开始
 
 - **subagent (task)** - 子代理
   - 使用全新的上下文启动子代理
@@ -79,6 +81,10 @@
 - 输入 `/compact` 命令可手动压缩对话历史
 - 彩色输出显示工具调用信息
 - 集中化打印模块，统一的输出风格
+- **任务归档与恢复**：
+  - `/task list-archives` - 列出所有归档会话
+  - `/task restore` - 恢复最近一次归档的任务
+  - `/task restore <name|num>` - 恢复指定归档（按名称或序号）
 
 ### 配置常量（config.py）
 

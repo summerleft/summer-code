@@ -20,6 +20,9 @@ from tools.task_manager import (
     list_tasks,
     get_task,
     get_task_summary,
+    archive_old_tasks,
+    list_archives,
+    restore_archive,
 )
 from tools.background import (
     BACKGROUND_RUN_TOOL,
@@ -77,4 +80,7 @@ __all__ = [
     "register_compact_handler",
     "get_compact_handler",
     "get_task_summary",
+    "archive_old_tasks",
+    "list_archives",
+    "restore_archive",
 ]

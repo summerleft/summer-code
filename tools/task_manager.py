@@ -1,14 +1,69 @@
 import json
 import os
+import shutil
 from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from config import APPDIR
+from config import APPDIR, WORK_DIR_HASH
 from models.task import Task, TaskStatus
 
-TASKS_DIR = APPDIR / ".tasks"
+# Tasks are stored per-workspace using a hash of the working directory
+TASKS_ROOT = APPDIR / ".tasks"
+TASKS_ROOT.mkdir(exist_ok=True)
+WORKSPACE_TASKS_ROOT = TASKS_ROOT / WORK_DIR_HASH
+WORKSPACE_TASKS_ROOT.mkdir(exist_ok=True)
+
+# Current session tasks live here
+TASKS_DIR = WORKSPACE_TASKS_ROOT / "current"
 TASKS_DIR.mkdir(exist_ok=True)
+
+
+def archive_old_tasks() -> Optional[Path]:
+    """
+    Archive current session tasks to a timestamped directory.
+    Returns the archive path if tasks were archived, None otherwise.
+    """
+    # Check if there are any task files to archive
+    task_files = list(TASKS_DIR.glob("*.json"))
+    if not task_files:
+        return None
+
+    # Create archive directory with timestamp
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    archive_dir = WORKSPACE_TASKS_ROOT / f"archive_{timestamp}"
+    archive_dir.mkdir(exist_ok=True)
+
+    # Move all task files to archive
+    for task_file in task_files:
+        shutil.move(str(task_file), str(archive_dir / task_file.name))
+
+    return archive_dir
+
+
+def list_archives() -> List[Path]:
+    """List all archived task sessions."""
+    archives = []
+    for item in WORKSPACE_TASKS_ROOT.iterdir():
+        if item.is_dir() and item.name.startswith("archive_"):
+            archives.append(item)
+    return sorted(archives, reverse=True)
+
+
+def restore_archive(archive_dir: Path) -> bool:
+    """Restore tasks from an archive directory to current session."""
+    if not archive_dir.exists():
+        return False
+
+    # Clear current tasks first
+    for task_file in TASKS_DIR.glob("*.json"):
+        task_file.unlink()
+
+    # Copy archived tasks
+    for task_file in archive_dir.glob("*.json"):
+        shutil.copy(str(task_file), str(TASKS_DIR / task_file.name))
+
+    return True
 
 
 def _get_next_id() -> str:
@@ -176,7 +231,7 @@ def get_task_summary() -> str:
     """Get a formatted summary of all tasks."""
     tasks = _load_all_tasks()
     if not tasks:
-        return "📋 No tasks"
+        return "📋 No tasks (use '/task restore' to recover old tasks)"
 
     # Sort by ID
     sorted_tasks = sorted(tasks.values(), key=lambda t: int(t.id))

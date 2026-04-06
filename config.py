@@ -1,9 +1,16 @@
 import os
 import sys
+import hashlib
 from pathlib import Path
 
 from anthropic import Anthropic
 from dotenv import load_dotenv
+
+
+def _get_work_dir_hash(work_dir: Path) -> str:
+    """Get a stable hash identifier for the working directory."""
+    path_str = str(work_dir.resolve())
+    return hashlib.md5(path_str.encode("utf-8")).hexdigest()[:12]
 
 
 def _get_app_dir() -> Path:
@@ -57,3 +64,6 @@ MAX_TOKENS = 8000
 # Context compression configuration
 COMPACT_THRESHOLD = 50000
 KEEP_RECENT_TOOL_RESULTS = 3
+
+# Workspace identifier
+WORK_DIR_HASH = _get_work_dir_hash(work_dir)

@@ -14,11 +14,19 @@ import os
 import sys
 from pathlib import Path
 
-from tools import register_task_handler, register_compact_handler
+from tools import register_task_handler, register_compact_handler, archive_old_tasks, list_archives, restore_archive
 from core import agent_loop, run_subagent
 from core.context import check_and_compact
 from ui import print_task_summary
 from ui.printer import print_status, print_response
+
+# ANSI colors (copy from ui.printer to avoid circular import)
+class Colors:
+    RESET = "\033[0m"
+    YELLOW = "\033[33m"
+    PURPLE = "\033[35m"
+    CYAN = "\033[36m"
+    GRAY = "\033[38;5;245m"
 
 # Use a mutable container to hold history so compact handler can modify it
 # without needing nonlocal/global
@@ -86,7 +94,12 @@ def main():
     # Register the compact handler
     register_compact_handler(handle_compact)
 
-    # Show task summary on startup
+    # Archive old tasks from previous session
+    archive_path = archive_old_tasks()
+    if archive_path:
+        print(f"{Colors.GRAY}[Old tasks archived to {archive_path.name}]{Colors.RESET}")
+
+    # Show task summary on startup (empty for new session)
     print_task_summary()
 
     while True:
@@ -107,9 +120,55 @@ def main():
         if query.lower() in ("q", "exit", ""):
             break
 
-        # Handle /task command
-        if query.lower() == "/task":
-            print_task_summary()
+        # Handle /task command family
+        if query.lower() == "/task" or query.lower().startswith("/task "):
+            parts = query.split(maxsplit=1)
+            if len(parts) == 1:
+                # Just "/task" - show summary
+                print_task_summary()
+            else:
+                subcmd = parts[1].lower()
+                if subcmd == "list-archives":
+                    # List available archives
+                    archives = list_archives()
+                    if archives:
+                        print(f"{Colors.GRAY}Available archives:{Colors.RESET}")
+                        for i, archive in enumerate(archives, 1):
+                            print(f"{Colors.GRAY}  {i}. {archive.name}{Colors.RESET}")
+                    else:
+                        print(f"{Colors.GRAY}No archived sessions{Colors.RESET}")
+                elif subcmd.startswith("restore "):
+                    # Restore by archive name or number
+                    _, arg = subcmd.split(maxsplit=1)
+                    archives = list_archives()
+                    target = None
+                    if arg.isdigit():
+                        idx = int(arg) - 1
+                        if 0 <= idx < len(archives):
+                            target = archives[idx]
+                    else:
+                        for archive in archives:
+                            if archive.name == arg:
+                                target = archive
+                                break
+                    if target:
+                        restore_archive(target)
+                        print(f"{Colors.GRAY}Restored tasks from {target.name}{Colors.RESET}")
+                        print_task_summary()
+                    else:
+                        print(f"{Colors.GRAY}Archive not found: {arg}{Colors.RESET}")
+                elif subcmd == "restore":
+                    # Restore latest archive
+                    archives = list_archives()
+                    if archives:
+                        restore_archive(archives[0])
+                        print(f"{Colors.GRAY}Restored tasks from {archives[0].name}{Colors.RESET}")
+                        print_task_summary()
+                    else:
+                        print(f"{Colors.GRAY}No archived sessions to restore{Colors.RESET}")
+                else:
+                    print(f"{Colors.GRAY}Unknown /task subcommand: {subcmd}{Colors.RESET}")
+                    print(f"{Colors.GRAY}Usage: /task [list-archives|restore [name|num]]{Colors.RESET}")
             continue
 
         # Handle /compact command

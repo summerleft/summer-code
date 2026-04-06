@@ -1,5 +1,30 @@
 # 迭代记录
 
+## 2026-04-06: 任务工作区隔离与会话隔离
+
+### 需求
+1. 每个目录下的task进度应该单独管理，不同项目的任务不能混在一起显示
+2. 每次重新启动summer时，需要清空之前的任务，除非用户明确告诉agent回顾以前的任务
+
+### 变更
+- 更新 `config.py` - 添加 `_get_work_dir_hash()` 函数和 `WORK_DIR_HASH` 常量
+- 更新 `tools/task_manager.py` - 重构任务存储路径：
+  - `TASKS_ROOT` = APPDIR/.tasks
+  - `WORKSPACE_TASKS_ROOT` = TASKS_ROOT/<work_dir_hash>
+  - `TASKS_DIR` = WORKSPACE_TASKS_ROOT/current
+  - 新增 `archive_old_tasks()` - 归档当前会话任务到时间戳目录
+  - 新增 `list_archives()` - 列出所有归档会话
+  - 新增 `restore_archive()` - 从归档恢复任务
+- 更新 `tools/__init__.py` - 导出新的归档相关函数
+- 更新 `main.py` - 启动时自动归档旧任务，新增 `/task` 子命令：
+  - `/task` - 显示当前任务摘要
+  - `/task list-archives` - 列出可用的归档
+  - `/task restore` - 恢复最近的归档
+  - `/task restore <name|num>` - 恢复指定归档
+  - 修复循环导入问题 - 在 main.py 内联 Colors 定义避免从 ui.printer 导入导致循环依赖
+
+---
+
 ## 2026-04-05: 配置全局命令行工具 `summer`
 
 ### 需求
