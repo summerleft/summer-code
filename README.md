@@ -85,6 +85,10 @@
   - `/task list-archives` - 列出所有归档会话
   - `/task restore` - 恢复最近一次归档的任务
   - `/task restore <name|num>` - 恢复指定归档（按名称或序号）
+- **工作状态指示器**（Spinner 动画）：
+  - API 调用时显示 "Thinking..." 动画（dots 风格）
+  - 工具执行时显示 "Running {tool}..." 动画（line 风格）
+  - 多种动画风格可选：dots、line、ball、arrow、bounce 等
 
 ### 配置常量（config.py）
 

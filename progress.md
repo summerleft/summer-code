@@ -1,5 +1,26 @@
 # 迭代记录
 
+## 2026-04-07: 新增 Spinner 工作状态指示器
+
+### 需求
+1. 当前脚手架工具在执行的时候，用户分不出来它是在工作还是卡死了。每次输入一个命令之后，什么都不知道。需要设计一个动画效果，当 agent 在工作的时候让用户知道它的状态。
+
+### 变更
+- 新增 `ui/spinner.py` - Spinner 动画组件，支持多种动画风格（dots、line、ball、arrow、bounce 等）
+  - `Spinner` 类 - 核心 spinner 实现，使用后台线程运行动画
+  - `start_spinner()` / `stop_spinner()` / `update_spinner_message()` - 全局 spinner 控制函数
+  - `SpinnerContext` - 上下文管理器支持
+- 更新 `ui/__init__.py` - 导出 spinner 相关组件
+- 更新 `core/agent.py` - 集成 spinner：
+  - API 调用前启动 spinner（"Thinking..."，dots 风格）
+  - 收到响应后停止 spinner
+  - 工具执行前启动 spinner（"Running {tool_name}..."，line 风格）
+  - 工具执行后停止 spinner
+  - finally 块确保 spinner 总是被停止
+- 更新 `README.md` - 添加工作状态指示器功能说明
+
+---
+
 ## 2026-04-06: 任务工作区隔离与会话隔离
 
 ### 需求
